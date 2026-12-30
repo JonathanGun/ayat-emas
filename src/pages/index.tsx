@@ -74,7 +74,9 @@ const IndexPage: React.FC<PageProps> = () => {
             alt="JKI Puri Marina"
             width={96}
             height={96}
-            className="h-24 w-24 rounded-full border-4 border-gold object-cover shadow-lg"
+            className={`h-24 w-24 rounded-full border-4 border-gold object-cover shadow-lg ${
+              name ? "" : "mb-14"
+            }`}
           />
         )}
         <h1 className="text-center font-title text-6xl font-bold leading-none text-gold text-shadow">
@@ -102,6 +104,8 @@ const IndexPage: React.FC<PageProps> = () => {
       )}
 
       <Footer />
+      {/* Balances the space under the logo, so only the logo sits higher. */}
+      {!name && <div className="h-8" aria-hidden="true" />}
     </Layout>
   );
 };
