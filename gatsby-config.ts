@@ -1,10 +1,11 @@
 import type { GatsbyConfig } from "gatsby";
+import { SITE_TITLE, SITE_URL } from "./src/config";
 
 const config: GatsbyConfig = {
   siteMetadata: {
-    title: `Ayat Emas - JKI Puri Marina Semarang`,
+    title: SITE_TITLE,
     description: `Dapatkan Ayat Emas tahunan Anda dari JKI Puri Marina Semarang. Temukan pesan Tuhan untuk tahun ini.`,
-    siteUrl: `https://ayat-emas-jpm.vercel.app`,
+    siteUrl: SITE_URL,
     image: `/images/logo.jpeg`,
   },
   // More easily incorporate content into your pages through automatic TypeScript type generation and better GraphQL IntelliSense.
@@ -17,8 +18,8 @@ const config: GatsbyConfig = {
     {
       resolve: "gatsby-plugin-robots-txt",
       options: {
-        host: "https://ayat-emas-jpm.vercel.app",
-        sitemap: "https://ayat-emas-jpm.vercel.app/sitemap-index.xml",
+        host: SITE_URL,
+        sitemap: `${SITE_URL}/sitemap-index.xml`,
         policy: [{ userAgent: "*", allow: "/" }],
       },
     },
@@ -28,29 +29,15 @@ const config: GatsbyConfig = {
         name: `Ayat Emas`,
         short_name: `Ayat Emas`,
         start_url: `/`,
-        background_color: `#000000`,
-        theme_color: `#000000`,
+        background_color: `#14112a`,
+        theme_color: `#14112a`,
         display: `standalone`,
         icon: `src/images/logo.jpeg`,
       },
     },
-    "gatsby-plugin-offline",
     "gatsby-plugin-image",
     "gatsby-plugin-sharp",
     "gatsby-transformer-sharp",
-    {
-      resolve: `gatsby-omni-font-loader`,
-      options: {
-        enableListener: true,
-        preconnect: [`https://fonts.googleapis.com`, `https://fonts.gstatic.com`],
-        web: [
-          {
-            name: `Tangerine`,
-            file: `https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&display=swap`,
-          },
-        ],
-      },
-    },
   ]
 };
 

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EDITION_YEAR } from "../config";
 
 interface NameInputProps {
   onNameSubmit: (name: string) => void;
@@ -9,27 +10,35 @@ const NameInput: React.FC<NameInputProps> = ({ onNameSubmit }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (inputValue.trim()) {
-      onNameSubmit(inputValue);
-    }
+    const name = inputValue.trim().replace(/\s+/g, " ");
+    if (name) onNameSubmit(name);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-4">
+    <form className="flex w-full max-w-xs flex-col items-center gap-4" onSubmit={handleSubmit}>
+      <label htmlFor="name" className="text-center text-shadow">
+        Tulis namamu untuk mendapatkan ayat emas tahun {EDITION_YEAR}
+      </label>
+      {/* text-base (16px) stops iPhones from zooming in on the field. */}
       <input
-        className="rounded-md p-3 text-black"
+        id="name"
+        className="w-full rounded-xl p-3 text-center text-base text-black"
         type="text"
         placeholder="Nama"
+        autoComplete="name"
+        enterKeyHint="go"
+        maxLength={60}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
       />
       <button
-        className="rounded-xl p-2 px-4 bg-transparent border-2 text-black"
-        onClick={handleSubmit}
+        type="submit"
+        className="button-primary w-full disabled:opacity-60"
+        disabled={!inputValue.trim()}
       >
-        <p className="text-sky-50">Ambil Ayat Emas</p>
+        Ambil Ayat Emas
       </button>
-    </div>
+    </form>
   );
 };
 

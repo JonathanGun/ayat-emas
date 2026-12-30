@@ -1,49 +1,28 @@
-<p align="center">
-  <a href="https://www.gatsbyjs.com/?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts">
-    <img alt="Gatsby" src="https://www.gatsbyjs.com/Gatsby-Monogram.svg" width="60" />
-  </a>
-</p>
-<h1 align="center">
-  Gatsby Minimal TypeScript Starter
-</h1>
+# Ayat Emas
 
-## 🚀 Quick start
+Yearly Bible verses for JKI Puri Marina Semarang: type your name, choose one of three verses, then save or share the picture.
 
-1.  **Create a Gatsby site.**
+Live at https://ayat-emas-jpm.vercel.app (Vercel deploys every push to `master`).
 
-    Use the Gatsby CLI to create a new site, specifying the minimal TypeScript starter.
+## Yearly update
 
-    ```shell
-    # create a new Gatsby site using the minimal TypeScript starter
-    npm init gatsby -- -ts
-    ```
+1. Change `EDITION_YEAR` in `src/config.ts`. Everyone gets three new verses.
+2. Add verses to `src/static/scriptures.json` (Alkitab Terjemahan Baru). Each `verse` reference must be unique.
+3. Replace the two backgrounds in `src/images` and update the file names in `src/styles/global.css` and `src/utils/card.ts`:
+   - portrait, 1080x1920, also used in the saved picture
+   - wide, 1920x1080, for laptops and tablets on their side
 
-2.  **Start developing.**
+   Keep the middle calm and dark enough for cream text, and each file under about 300 KB.
 
-    Navigate into your new site’s directory and start it up.
+## How the verses are chosen
 
-    ```shell
-    cd my-gatsby-site/
-    npm run develop
-    ```
+Each verse gets a score from name + year + reference, and the three highest scores are shown. The same name and year always give the same three, whatever the capitals or extra spaces. Adding one verse mid-year changes the choices of only about 2 in 100 people.
 
-3.  **Open the code and start customizing!**
+## Commands
 
-    Your site is now running at http://localhost:8000!
-
-    Edit `src/pages/index.tsx` to see your site update in real-time!
-
-4.  **Learn more**
-
-    - [Documentation](https://www.gatsbyjs.com/docs/?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts)
-    - [Tutorials](https://www.gatsbyjs.com/docs/tutorial/?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts)
-    - [Guides](https://www.gatsbyjs.com/docs/how-to/?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts)
-    - [API Reference](https://www.gatsbyjs.com/docs/api-reference/?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts)
-    - [Plugin Library](https://www.gatsbyjs.com/plugins?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts)
-    - [Cheat Sheet](https://www.gatsbyjs.com/docs/cheat-sheet/?utm_source=starter&utm_medium=readme&utm_campaign=minimal-starter-ts)
-
-## 🚀 Quick start (Netlify)
-
-Deploy this starter with one click on [Netlify](https://app.netlify.com/signup):
-
-[<img src="https://www.netlify.com/img/deploy/button.svg" alt="Deploy to Netlify" />](https://app.netlify.com/start/deploy?repository=https://github.com/gatsbyjs/gatsby-starter-minimal-ts)
+```shell
+npm install
+npm run develop   # http://localhost:8000
+npm run typecheck
+npm run build
+```

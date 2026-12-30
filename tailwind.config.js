@@ -7,10 +7,11 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        cursive: ["cursive"],
+        title: ["Tangerine", "cursive"],
+        serif: ["Lora", "Georgia", "serif"],
       },
       colors: {
-        "theme-bg": "#222222",
+        gold: "#ffe3a3",
       },
     },
   },

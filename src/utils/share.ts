@@ -1,0 +1,59 @@
+import { EDITION_YEAR, SHARE_TEXT, SITE_TITLE, SITE_URL } from "../config";
+
+export type ShareResult = "shared" | "cancelled" | "failed";
+
+function dataUrlToFile(dataUrl: string, fileName: string): File {
+  const [header, body] = dataUrl.split(",");
+  const type = header.slice("data:".length, header.indexOf(";"));
+  const binary = atob(body);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new File([bytes], fileName, { type });
+}
+
+export function cardFile(dataUrl: string, name: string): File {
+  const safeName = name
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  return dataUrlToFile(dataUrl, `ayat-emas-${EDITION_YEAR}-${safeName || "saya"}.jpg`);
+}
+
+export function canShareFile(file: File): boolean {
+  return typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+}
+
+/** iPhone and iPad save pictures to Photos only through the share sheet. */
+export function isAppleMobile(): boolean {
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+// Safari only allows sharing right after a tap, so the file has to be ready
+// before the tap. Don't await anything before navigator.share here.
+export async function shareCard(file: File, withText: boolean): Promise<ShareResult> {
+  try {
+    await navigator.share(
+      withText
+        ? { files: [file], title: SITE_TITLE, text: `${SHARE_TEXT}\n${SITE_URL}/` }
+        : { files: [file] }
+    );
+    return "shared";
+  } catch (err) {
+    return (err as Error | null)?.name === "AbortError" ? "cancelled" : "failed";
+  }
+}
+
+export function downloadCard(file: File): void {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

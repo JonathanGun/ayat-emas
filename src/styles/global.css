@@ -1,3 +1,89 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Fonts live in this repo, so the page and the saved picture always match. */
+@font-face {
+  font-family: "Tangerine";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/tangerine-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/lora-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("../fonts/lora-latin-600-normal.woff2") format("woff2");
+}
+
+@layer base {
+  html {
+    background-color: #14112a;
+  }
+}
+
+@layer components {
+  .page-background {
+    @apply fixed inset-x-0 top-0 bg-cover bg-center;
+    /* lvh keeps the picture still when a phone's address bar hides. */
+    height: 100vh;
+    height: 100lvh;
+    background-image: linear-gradient(rgba(10, 8, 28, 0.38), rgba(10, 8, 28, 0.38)),
+      url("../images/background_2027.jpg");
+  }
+  @media (min-aspect-ratio: 1/1) {
+    .page-background {
+      background-image: linear-gradient(rgba(10, 8, 28, 0.38), rgba(10, 8, 28, 0.38)),
+        url("../images/background_2027_wide.jpg");
+    }
+  }
+
+  /* As big as the screen allows, always 9:16 like the saved picture. */
+  .card-size {
+    aspect-ratio: 9 / 16;
+    width: auto;
+    max-width: 100%;
+    height: min(42rem, max(30rem, calc(100vh - 14rem)), calc((100vw - 2rem) * 16 / 9));
+  }
+  div.card-size {
+    width: min(calc(42rem * 9 / 16), 100%);
+    height: auto;
+    min-height: 26rem;
+  }
+
+  .button-primary {
+    @apply flex items-center justify-center gap-2 rounded-xl border-2 border-gold bg-gold px-4 py-3 font-semibold text-[#2a1a3e] shadow-lg transition-colors duration-200 hover:bg-white disabled:opacity-60;
+  }
+  .button-secondary {
+    @apply flex items-center justify-center gap-2 rounded-xl border-2 border-gold bg-[#241a3f] px-4 py-3 font-semibold text-gold shadow-lg transition-colors duration-200 hover:bg-[#372a5c];
+  }
+  .button-link {
+    @apply px-2 py-2 underline underline-offset-4 text-shadow hover:text-white;
+  }
+  .verse-option {
+    @apply block w-full rounded-2xl border-2 border-gold/60 bg-[#0e0a20]/70 p-5 text-center transition-colors duration-200 hover:border-gold hover:bg-[#0e0a20]/90;
+  }
+  .verse-option-chosen {
+    @apply border-gold ring-2 ring-gold;
+  }
+
+  :is(button, a, input):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-shadow {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  }
+  .break-anywhere {
+    overflow-wrap: anywhere;
+  }
+}

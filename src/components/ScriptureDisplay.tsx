@@ -1,82 +1,128 @@
 import * as React from "react";
-import { toPng } from "html-to-image";
+import { EDITION_YEAR } from "../config";
 import { Scripture } from "../types";
+import { renderCard } from "../utils/card";
+import { canShareFile, cardFile, downloadCard, isAppleMobile, shareCard } from "../utils/share";
+import { SaveIcon, ShareIcon } from "./Icons";
 
 interface ScriptureDisplayProps {
   name: string;
   scripture: Scripture;
+  onChangeVerse: () => void;
+  onChangeName: () => void;
 }
 
-const SHARE_TITLE = "Ayat Emas - JKI Puri Marina Semarang";
-const SHARE_TEXT = "Ini ayat emasku tahun ini, yuk cek ayat emasmu juga!";
-const SHARE_URL = "https://ayat-emas-jpm.vercel.app/";
+type Card = { image: string; file: File; canShare: boolean };
 
-const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({ name, scripture }) => {
-  const screenshotHandler = async () => {
-    const node = document.getElementById("shareable-content");
-    if (!node) return;
+const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
+  name,
+  scripture,
+  onChangeVerse,
+  onChangeName,
+}) => {
+  const [card, setCard] = React.useState<Card | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const [message, setMessage] = React.useState("");
 
-    try {
-      const dataUrl = await toPng(node, {
-        filter: (node) => {
-          return node.id !== "download-btn";
-        },
+  // The picture is made as soon as the verse is chosen, so it is ready before
+  // anyone taps a button.
+  React.useEffect(() => {
+    let active = true;
+    setCard(null);
+    setFailed(false);
+    setMessage("");
+
+    renderCard(name, scripture)
+      .then((image) => {
+        if (!active) return;
+        const file = cardFile(image, name);
+        setCard({ image, file, canShare: canShareFile(file) });
+      })
+      .catch((err) => {
+        console.error("Failed to draw the card", err);
+        if (active) setFailed(true);
       });
 
-      // Try Web Share API first (for mobile)
-      if (navigator.share) {
-        const blob = await (await fetch(dataUrl)).blob();
-        const file = new File([blob], `ayat-emas-${name}.png`, {
-          type: blob.type,
-        });
+    return () => {
+      active = false;
+    };
+  }, [name, scripture]);
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: SHARE_TITLE,
-            text: `${SHARE_TEXT}\n${SHARE_URL}`,
-            files: [file],
-          });
-          return;
-        }
-      }
+  const download = (file: File) => {
+    downloadCard(file);
+    setMessage("Gambar sedang diunduh. Kalau tidak muncul, tekan lama gambarnya untuk menyimpan.");
+  };
 
-      // Fallback to download
-      const link = document.createElement("a");
-      link.download = `ayat-emas-${name}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (err) {
-      console.error("Failed to capture screenshot", err);
-    }
+  const share = async (file: File, withText: boolean) => {
+    setMessage("");
+    const result = await shareCard(file, withText);
+    if (result === "failed") download(file);
+  };
+
+  const handleSave = () => {
+    if (!card) return;
+    if (isAppleMobile() && card.canShare) share(card.file, false);
+    else download(card.file);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-6">
-      <div className="flex flex-col items-center justify-center">
-        <p className="text-lg">
-          Halo, <b>{name}</b>!
-        </p>
-        <p className="text-lg">Ini Ayat emasmu :</p>
-      </div>
-      <div className="max-w-[80%] min-h-72 flex flex-col items-center justify-center text-center space-y-2 border-4 border-[#FFF8DC] p-6 bg-black/50">
-        <p className="text-xl">{scripture.verse}</p>
-        <p className="text-md">{scripture.text}</p>
-      </div>
-      <div className="flex flex-col items-center justify-center space-y-4">
-        <button
-          id="download-btn"
-          className="rounded-lg p-2 px-4 bg-white/10 border-2 border-white transition-all duration-300 flex items-center justify-center space-x-2"
-          onClick={screenshotHandler}
-        >
-          <i className="fa fa-share-alt" aria-hidden="true"></i>
-          <p>Simpan / Bagikan</p>
+    <section className="flex w-full flex-col items-center gap-4">
+      <h2 className="break-anywhere text-center text-lg text-shadow">
+        <b>{name}</b>, ini ayat emasmu tahun {EDITION_YEAR}
+      </h2>
+
+      {card ? (
+        <img
+          src={card.image}
+          alt={`Ayat Emas ${EDITION_YEAR} untuk ${name}. ${scripture.verse}: ${scripture.text}`}
+          width={1080}
+          height={1920}
+          className="card-size rounded-2xl shadow-2xl"
+        />
+      ) : (
+        <div className="card-size flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-gold bg-[#0e0a20]/70 p-6 text-center">
+          <p className="text-xl font-semibold text-gold">{scripture.verse}</p>
+          <p className="leading-relaxed">{scripture.text}</p>
+          <p className="text-sm opacity-80" role="status">
+            {failed
+              ? "Gambar tidak bisa dibuat di browser ini. Kamu bisa screenshot halaman ini."
+              : "Menyiapkan gambar..."}
+          </p>
+        </div>
+      )}
+
+      {!failed && (
+        <div className="sticky bottom-3 z-10 flex w-full max-w-sm gap-3">
+          <button type="button" className="button-primary flex-1" disabled={!card} onClick={handleSave}>
+            <SaveIcon />
+            Simpan
+          </button>
+          {card?.canShare && (
+            <button
+              type="button"
+              className="button-secondary flex-1"
+              onClick={() => share(card.file, true)}
+            >
+              <ShareIcon />
+              Bagikan
+            </button>
+          )}
+        </div>
+      )}
+
+      <p className="max-w-sm text-center text-sm text-shadow" role="status">
+        {message || (card ? "Kamu juga bisa tekan lama gambarnya untuk menyimpan." : "")}
+      </p>
+
+      <div className="flex flex-wrap justify-center gap-x-6">
+        <button type="button" className="button-link" onClick={onChangeVerse}>
+          Pilih ayat lain
+        </button>
+        <button type="button" className="button-link" onClick={onChangeName}>
+          Ganti nama
         </button>
       </div>
-      <div className="flex flex-col items-center justify-center text-center font-cursive text-xl leading-relaxed max-w-[80%]">
-        <p>Merry Christmas &</p>
-        <p>Happy New Year</p>
-      </div>
-    </div>
+    </section>
   );
 };
 
