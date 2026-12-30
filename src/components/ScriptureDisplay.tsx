@@ -12,7 +12,7 @@ import {
   shareLink,
   shareMessage,
 } from "../utils/share";
-import { ChatIcon, SaveIcon, ShareIcon } from "./Icons";
+import { SaveIcon, ShareIcon, WhatsAppIcon } from "./Icons";
 
 interface ScriptureDisplayProps {
   name: string;
@@ -147,10 +147,10 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
             rel="noopener noreferrer"
             className="button-secondary w-full"
           >
-            <ChatIcon />
-            Bantuan Doa dan Penjelasan Ayat
+            <WhatsAppIcon />
+            Chat {PASTOR_NAME}
           </a>
-          <p className="text-sm text-shadow">Lewat WhatsApp dengan {PASTOR_NAME}</p>
+          <p className="text-sm text-shadow">Untuk bantuan doa dan penjelasan ayat</p>
         </div>
       )}
 

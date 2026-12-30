@@ -5,7 +5,7 @@ export const SITE_NAME = "JKI Puri Marina Semarang";
 export const SITE_TITLE = `Ayat Emas ${EDITION_YEAR} - ${SITE_NAME}`;
 export const SITE_URL = "https://ayat-emas-jpm.vercel.app";
 
-// "Bantuan Doa dan Penjelasan Ayat" opens WhatsApp with the number set in
+// "Chat Pdt. Vincent" opens WhatsApp with the number set in
 // GATSBY_PASTOR_WHATSAPP (Vercel > Settings > Environment Variables). The
 // button is hidden while it is empty.
 export const PASTOR_NAME = "Pdt. Vincent";
