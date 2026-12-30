@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EDITION_YEAR } from "../config";
 import { cleanName, MAX_NAME_LENGTH } from "../utils/link";
 
 interface NameInputProps {
@@ -19,7 +20,7 @@ const NameInput: React.FC<NameInputProps> = ({ onOpenVerse, onOpenPrayers }) => 
   return (
     <form className="flex w-full max-w-xs flex-col items-center gap-4" onSubmit={handleSubmit}>
       <label htmlFor="name" className="text-center text-shadow">
-        Tulis namamu, lalu pilih
+        Tulis namamu untuk tahun {EDITION_YEAR}, lalu pilih
       </label>
       {/* text-base (16px) stops iPhones from zooming in on the field. */}
       <input

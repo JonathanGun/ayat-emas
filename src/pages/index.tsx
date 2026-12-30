@@ -121,7 +121,15 @@ const IndexPage: React.FC<PageProps> = () => {
           />
         )}
         <h1 className="text-center font-title text-6xl font-bold leading-none text-gold text-shadow">
-          Ayat Emas {EDITION_YEAR}
+          {name ? (
+            `Ayat Emas ${EDITION_YEAR}`
+          ) : (
+            <>
+              Welcome,
+              <br />
+              God’s Beloved
+            </>
+          )}
         </h1>
       </header>
 
