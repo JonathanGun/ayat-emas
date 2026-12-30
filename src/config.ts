@@ -10,4 +10,4 @@ export const SHARE_TEXT = `Ini ayat emasku tahun ${EDITION_YEAR}, yuk cek ayat e
 // "Chat Pdt. Vincent" opens WhatsApp with this number (digits only, starting
 // with 62). The button is hidden while the number is empty.
 export const PASTOR_NAME = "Pdt. Vincent";
-export const PASTOR_WHATSAPP = process.env.GATSBY_PASTOR_WHATSAPP ?? "";
+export const PASTOR_WHATSAPP: string = "";
