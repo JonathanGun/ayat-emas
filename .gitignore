@@ -2,3 +2,6 @@ node_modules/
 .cache/
 public
 src/gatsby-types.d.ts
+
+# Local settings, such as the WhatsApp number
+.env*
