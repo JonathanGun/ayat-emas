@@ -47,7 +47,7 @@ export async function shareLink(message: string): Promise<ShareResult> {
 
 /** Opens a chat with the pastor. People can still edit the text before sending. */
 export function pastorChatUrl(name: string, scripture: Scripture): string {
-  const text = `Shalom ${PASTOR_NAME}, saya ${name}. Ayat emas saya tahun ${EDITION_YEAR} adalah ${scripture.verse}.\n${verseUrl(name, scripture)}\n\nSaya ingin bertanya / minta didoakan.`;
+  const text = `Shalom ${PASTOR_NAME}, saya ${name}. Ayat emas saya tahun ${EDITION_YEAR} adalah ${scripture.verse}.\n${verseUrl(name, scripture)}\n\nSaya ingin minta didoakan / penjelasan tentang ayat ini.`;
   return `https://wa.me/${PASTOR_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 

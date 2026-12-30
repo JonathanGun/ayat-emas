@@ -141,7 +141,6 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
 
       {isOwn && PASTOR_WHATSAPP && (
         <div className="flex w-full max-w-sm flex-col items-center gap-2 text-center">
-          <p className="text-shadow">Butuh bantuan atau ingin didoakan?</p>
           <a
             href={pastorChatUrl(name, scripture)}
             target="_blank"
@@ -149,8 +148,9 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
             className="button-secondary w-full"
           >
             <ChatIcon />
-            Chat {PASTOR_NAME} di WhatsApp
+            Bantuan Doa dan Penjelasan Ayat
           </a>
+          <p className="text-sm text-shadow">Lewat WhatsApp dengan {PASTOR_NAME}</p>
         </div>
       )}
 
