@@ -73,7 +73,7 @@
     @apply border-gold ring-2 ring-gold;
   }
 
-  :is(button, a, input):focus-visible {
+  :is(button, a, input, textarea):focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
   }

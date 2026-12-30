@@ -9,6 +9,7 @@ import { preloadCard } from "../utils/card";
 import { readVerseLink, showInAddressBar, verseQuery } from "../utils/link";
 import { loadChoice, saveChoice } from "../utils/storage";
 import Layout from "../components/Layout";
+import PrayerPage from "../components/PrayerPage";
 import NameInput from "../components/NameInput";
 import VerseChoices from "../components/VerseChoices";
 import ScriptureDisplay from "../components/ScriptureDisplay";
@@ -35,6 +36,7 @@ const IndexPage: React.FC<PageProps> = () => {
   const [chosen, setChosen] = React.useState<Scripture | null>(null);
   const [isChoosing, setIsChoosing] = React.useState(false);
   const [isOwn, setIsOwn] = React.useState(true);
+  const [isPraying, setIsPraying] = React.useState(false);
 
   // Set once per name, so choosing another verse doesn't reshuffle the three.
   const [options, setOptions] = React.useState<Scripture[]>([]);
@@ -55,9 +57,9 @@ const IndexPage: React.FC<PageProps> = () => {
 
   React.useEffect(() => {
     window.scrollTo(0, 0);
-  }, [name, isChoosing]);
+  }, [name, isChoosing, isPraying]);
 
-  const handleName = (newName: string) => {
+  const handleOpenVerse = (newName: string) => {
     const saved = findSavedVerse(newName);
     setName(newName);
     setIsOwn(true);
@@ -65,6 +67,14 @@ const IndexPage: React.FC<PageProps> = () => {
     if (saved) showInAddressBar(verseQuery(newName, saved));
     setChosen(saved);
     setIsChoosing(!saved);
+    setIsPraying(false);
+  };
+
+  // Prayers never go into the address bar, so a copied link can't show them.
+  const handleOpenPrayers = (newName: string) => {
+    showInAddressBar("");
+    setName(newName);
+    setIsPraying(true);
   };
 
   const handleChoose = (scripture: Scripture) => {
@@ -80,7 +90,21 @@ const IndexPage: React.FC<PageProps> = () => {
     setName("");
     setChosen(null);
     setIsChoosing(false);
+    setIsPraying(false);
   };
+
+  if (name && isPraying) {
+    return (
+      <Layout>
+        <PrayerPage
+          name={name}
+          onOpenVerse={() => handleOpenVerse(name)}
+          onChangeName={handleChangeName}
+        />
+        <Footer />
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
@@ -101,7 +125,7 @@ const IndexPage: React.FC<PageProps> = () => {
         </h1>
       </header>
 
-      {!name && <NameInput onNameSubmit={handleName} />}
+      {!name && <NameInput onOpenVerse={handleOpenVerse} onOpenPrayers={handleOpenPrayers} />}
       {name && (isChoosing || !chosen) && (
         <VerseChoices
           name={name}
@@ -118,6 +142,7 @@ const IndexPage: React.FC<PageProps> = () => {
           isOwn={isOwn}
           onChangeVerse={() => setIsChoosing(true)}
           onChangeName={handleChangeName}
+          onOpenPrayers={() => handleOpenPrayers(name)}
         />
       )}
 

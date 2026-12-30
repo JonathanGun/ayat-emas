@@ -1,6 +1,6 @@
 # Ayat Emas
 
-Yearly Bible verses for JKI Puri Marina Semarang: type your name, choose one of three verses, then save or share the picture.
+Yearly Bible verses for JKI Puri Marina Semarang: type your name, choose one of three verses, then save or share the picture. The same name can also write three prayer points and save them as a picture.
 
 Live at https://ayat-emas-jpm.vercel.app (Vercel deploys every push to `master`).
 
@@ -25,6 +25,10 @@ The number is not in this repository. It comes from the environment variable `GA
 ## Links to one verse
 
 `/?nama=Budi+Santoso&tahun=2027&ayat=matius-6-22` opens that person's verse. Bagikan and the WhatsApp message use this link, and the address bar shows it too. A link from another year opens the normal first page.
+
+## Three prayer points
+
+"Tulis 3 Pokok Doa" on the first page opens three text boxes. What people type is saved in their own browser only (localStorage, per name and year), and never sent anywhere or put in a link. "Selesai" turns it into a picture they can save. The fixed words and the Bible verse are in `src/config.ts`.
 
 ## Commands
 

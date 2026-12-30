@@ -9,7 +9,7 @@ import { verseUrl } from "./link";
 
 export type ShareResult = "shared" | "cancelled" | "failed";
 
-function dataUrlToFile(dataUrl: string, fileName: string): File {
+export function dataUrlToFile(dataUrl: string, fileName: string): File {
   const [header, body] = dataUrl.split(",");
   const type = header.slice("data:".length, header.indexOf(";"));
   const binary = atob(body);
@@ -18,13 +18,13 @@ function dataUrlToFile(dataUrl: string, fileName: string): File {
   return new File([bytes], fileName, { type });
 }
 
-export function cardFile(dataUrl: string, name: string): File {
+export function cardFileName(kind: "ayat-emas" | "pokok-doa", name: string): string {
   const safeName = name
     .trim()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
-  return dataUrlToFile(dataUrl, `ayat-emas-${EDITION_YEAR}-${safeName || "saya"}.jpg`);
+  return `${kind}-${EDITION_YEAR}-${safeName || "saya"}.jpg`;
 }
 
 export function canShareFile(file: File): boolean {

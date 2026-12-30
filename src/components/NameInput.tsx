@@ -1,24 +1,25 @@
 import * as React from "react";
-import { EDITION_YEAR } from "../config";
 import { cleanName, MAX_NAME_LENGTH } from "../utils/link";
 
 interface NameInputProps {
-  onNameSubmit: (name: string) => void;
+  onOpenVerse: (name: string) => void;
+  onOpenPrayers: (name: string) => void;
 }
 
-const NameInput: React.FC<NameInputProps> = ({ onNameSubmit }) => {
+const NameInput: React.FC<NameInputProps> = ({ onOpenVerse, onOpenPrayers }) => {
   const [inputValue, setInputValue] = React.useState("");
+
+  const name = cleanName(inputValue);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const name = cleanName(inputValue);
-    if (name) onNameSubmit(name);
+    if (name) onOpenVerse(name);
   };
 
   return (
     <form className="flex w-full max-w-xs flex-col items-center gap-4" onSubmit={handleSubmit}>
       <label htmlFor="name" className="text-center text-shadow">
-        Tulis namamu untuk mendapatkan ayat emas tahun {EDITION_YEAR}
+        Tulis namamu, lalu pilih
       </label>
       {/* text-base (16px) stops iPhones from zooming in on the field. */}
       <input
@@ -35,9 +36,17 @@ const NameInput: React.FC<NameInputProps> = ({ onNameSubmit }) => {
       <button
         type="submit"
         className="button-primary w-full disabled:opacity-60"
-        disabled={!inputValue.trim()}
+        disabled={!name}
       >
         Ambil Ayat Emas
+      </button>
+      <button
+        type="button"
+        className="button-secondary w-full"
+        disabled={!name}
+        onClick={() => onOpenPrayers(name)}
+      >
+        Tulis 3 Pokok Doa
       </button>
     </form>
   );

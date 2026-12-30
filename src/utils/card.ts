@@ -1,6 +1,6 @@
 import background from "../images/background_2027.jpg";
 import logo from "../images/logo.jpeg";
-import { EDITION_YEAR, SITE_NAME } from "../config";
+import { EDITION_YEAR, PRAYER_INTRO, PRAYER_VERSE, SITE_NAME } from "../config";
 import { Scripture } from "../types";
 
 // The saved picture is drawn here at one fixed size, so it looks the same from
@@ -15,6 +15,7 @@ const TITLE_FONT = '"Tangerine", cursive';
 const TEXT_FONT = '"Lora", Georgia, serif';
 
 const PANEL = { x: 90, y: 640, width: 900, height: 800, padding: 70 };
+const PRAYERS = { x: 90, y: 650, width: 900, height: 730, gap: 28, maxBoxHeight: 300, padding: 45 };
 
 type Context = CanvasRenderingContext2D;
 
@@ -103,18 +104,18 @@ function drawBackground(ctx: Context, image: CanvasImageSource | null) {
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 }
 
-function drawLogo(ctx: Context, image: CanvasImageSource | null, y: number, radius: number) {
+function drawLogo(ctx: Context, image: CanvasImageSource | null, x: number, y: number, radius: number) {
   if (!image) return;
 
   ctx.save();
   ctx.beginPath();
-  ctx.arc(CENTER, y, radius, 0, Math.PI * 2);
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.clip();
-  ctx.drawImage(image, CENTER - radius, y - radius, radius * 2, radius * 2);
+  ctx.drawImage(image, x - radius, y - radius, radius * 2, radius * 2);
   ctx.restore();
 
   ctx.beginPath();
-  ctx.arc(CENTER, y, radius, 0, Math.PI * 2);
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.lineWidth = 5;
   ctx.strokeStyle = GOLD;
   ctx.stroke();
@@ -128,6 +129,93 @@ function roundedRect(ctx: Context, x: number, y: number, w: number, h: number, r
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+/** Splits words that are wider than the box, such as "aaaa..." or a long link. */
+function breakLongWords(ctx: Context, text: string, maxWidth: number): string {
+  return text
+    .split(" ")
+    .map((word) => {
+      let result = "";
+      let line = "";
+      for (const letter of Array.from(word)) {
+        if (line && ctx.measureText(line + letter).width > maxWidth) {
+          result += `${line} `;
+          line = "";
+        }
+        line += letter;
+      }
+      return result + line;
+    })
+    .join(" ");
+}
+
+/** One box per prayer, all with the same text size. */
+function drawPrayers(ctx: Context, prayers: string[]) {
+  const count = Math.max(prayers.length, 1);
+  const gaps = PRAYERS.gap * (count - 1);
+  const height = Math.min(PRAYERS.maxBoxHeight, (PRAYERS.height - gaps) / count);
+  const top = PRAYERS.y + (PRAYERS.height - height * count - gaps) / 2;
+  const maxWidth = PRAYERS.width - PRAYERS.padding * 2;
+
+  let size = 50;
+  let lineHeight = 0;
+  let boxes: string[][] = [];
+  do {
+    size -= 2;
+    lineHeight = Math.round(size * 1.38);
+    ctx.font = `400 ${size}px ${TEXT_FONT}`;
+    boxes = prayers.map((prayer) => wrapText(ctx, breakLongWords(ctx, prayer, maxWidth), maxWidth));
+  } while (size > 22 && boxes.some((lines) => lines.length * lineHeight > height - 30));
+
+  boxes.forEach((lines, i) => {
+    const y = top + i * (height + PRAYERS.gap);
+    roundedRect(ctx, PRAYERS.x, y, PRAYERS.width, height, 32);
+    ctx.fillStyle = "rgba(14, 10, 32, 0.66)";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = GOLD;
+    ctx.stroke();
+
+    ctx.fillStyle = CREAM;
+    const firstLine = y + height / 2 - ((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((line, j) => ctx.fillText(line, CENTER, firstLine + j * lineHeight));
+  });
+}
+
+export function drawPrayerCard(ctx: Context, assets: CardAssets, name: string, prayers: string[]) {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  drawBackground(ctx, assets.background);
+
+  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = GOLD;
+  ctx.font = `700 300px ${TITLE_FONT}`;
+  ctx.fillText(String(EDITION_YEAR), CENTER, 215);
+  drawFittedText(ctx, name, 400, 46, 34, 900);
+  ctx.fillStyle = CREAM;
+  drawFittedText(ctx, PRAYER_INTRO[0], 495, 54, 34, 900);
+  ctx.font = `400 46px ${TEXT_FONT}`;
+  ctx.fillText(PRAYER_INTRO[1], CENTER, 575);
+  ctx.shadowBlur = 0;
+
+  drawPrayers(ctx, prayers);
+
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = GOLD;
+  ctx.font = `600 42px ${TEXT_FONT}`;
+  ctx.fillText(PRAYER_VERSE.verse, CENTER, 1470);
+  ctx.fillStyle = CREAM;
+  ctx.font = `400 38px ${TEXT_FONT}`;
+  wrapText(ctx, PRAYER_VERSE.text, 860).forEach((line, i) => {
+    ctx.fillText(line, CENTER, 1532 + i * 54);
+  });
+
+  ctx.font = `600 36px ${TEXT_FONT}`;
+  ctx.fillText(`JKI Puri Marina | ${EDITION_YEAR}`, CENTER - 40, 1780);
+  ctx.shadowBlur = 0;
+  drawLogo(ctx, assets.logo, 770, 1780, 44);
 }
 
 function drawPanel(ctx: Context) {
@@ -169,7 +257,7 @@ export function drawCard(ctx: Context, assets: CardAssets, name: string, scriptu
   ctx.textBaseline = "middle";
 
   drawBackground(ctx, assets.background);
-  drawLogo(ctx, assets.logo, 245, 92);
+  drawLogo(ctx, assets.logo, CENTER, 245, 92);
 
   ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
   ctx.shadowBlur = 18;
@@ -236,8 +324,8 @@ export function preloadCard(): Promise<CardAssets> {
   return assetsPromise;
 }
 
-/** Returns the finished card as a JPEG data URL. */
-export async function renderCard(name: string, scripture: Scripture): Promise<string> {
+/** Returns the finished picture as a JPEG data URL. */
+async function renderPicture(draw: (ctx: Context, assets: CardAssets) => void): Promise<string> {
   const assets = await preloadCard();
   const canvas = document.createElement("canvas");
   canvas.width = CARD_WIDTH;
@@ -246,9 +334,17 @@ export async function renderCard(name: string, scripture: Scripture): Promise<st
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available");
 
-  drawCard(ctx, assets, name, scripture);
+  draw(ctx, assets);
 
   const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
   if (!dataUrl.startsWith("data:image/jpeg")) throw new Error("Could not encode the card");
   return dataUrl;
+}
+
+export function renderCard(name: string, scripture: Scripture): Promise<string> {
+  return renderPicture((ctx, assets) => drawCard(ctx, assets, name, scripture));
+}
+
+export function renderPrayerCard(name: string, prayers: string[]): Promise<string> {
+  return renderPicture((ctx, assets) => drawPrayerCard(ctx, assets, name, prayers));
 }
