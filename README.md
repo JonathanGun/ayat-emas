@@ -16,7 +16,7 @@ Live at https://ayat-emas-jpm.vercel.app (Vercel deploys every push to `master`)
 
 ## How the verses are chosen
 
-Each verse gets a score from name + year + reference, and the three highest scores are shown. The same name and year always give the same three, whatever the capitals or extra spaces. Add verses before the new edition goes live: afterwards, each added verse changes the choices of about 2 in 100 people, so 10 verses change about 20 in 100.
+Each verse gets a score from name + year + reference, and the three highest scores are shown. The same name and year always give the same three, whatever the capitals or extra spaces. Add verses before the new edition goes live: afterwards, each added verse changes the choices of about 2 in 100 people, so 10 verses change about 20 in 100. A verse someone already chose on their phone stays theirs.
 
 ## Commands
 

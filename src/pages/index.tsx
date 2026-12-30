@@ -17,15 +17,25 @@ import { Seo } from "../components/Seo";
 const scriptures: Scripture[] = scripturesData;
 const OPTION_COUNT = 3;
 
+function findSavedVerse(name: string): Scripture | null {
+  const verse = loadChoice(name);
+  return scriptures.find((scripture) => scripture.verse === verse) ?? null;
+}
+
+/** Adding verses can change someone's three, but never removes the one they chose. */
+function getOptions(name: string, saved: Scripture | null): Scripture[] {
+  const options = pickScriptures(scriptures, name, EDITION_YEAR, OPTION_COUNT);
+  if (!saved || options.includes(saved)) return options;
+  return [saved, ...options.slice(0, OPTION_COUNT - 1)];
+}
+
 const IndexPage: React.FC<PageProps> = () => {
   const [name, setName] = React.useState("");
   const [chosen, setChosen] = React.useState<Scripture | null>(null);
   const [isChoosing, setIsChoosing] = React.useState(false);
 
-  const options = React.useMemo(
-    () => (name ? pickScriptures(scriptures, name, EDITION_YEAR, OPTION_COUNT) : []),
-    [name]
-  );
+  // Set once per name, so choosing another verse doesn't reshuffle the three.
+  const [options, setOptions] = React.useState<Scripture[]>([]);
 
   React.useEffect(() => {
     preloadCard();
@@ -36,10 +46,9 @@ const IndexPage: React.FC<PageProps> = () => {
   }, [name, isChoosing]);
 
   const handleName = (newName: string) => {
-    const newOptions = pickScriptures(scriptures, newName, EDITION_YEAR, OPTION_COUNT);
-    const savedVerse = loadChoice(newName);
-    const saved = newOptions.find((option) => option.verse === savedVerse) ?? null;
+    const saved = findSavedVerse(newName);
     setName(newName);
+    setOptions(getOptions(newName, saved));
     setChosen(saved);
     setIsChoosing(!saved);
   };

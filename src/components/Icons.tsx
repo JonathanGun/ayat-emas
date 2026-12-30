@@ -31,6 +31,13 @@ export const ShareIcon: React.FC = () => (
   </Icon>
 );
 
+export const ChatIcon: React.FC = () => (
+  <Icon>
+    <path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.7z" />
+    <path d="M8.5 10.5h7M8.5 13.5h4.5" />
+  </Icon>
+);
+
 export const InstagramIcon: React.FC = () => (
   <Icon>
     <rect x="3" y="3" width="18" height="18" rx="5" />

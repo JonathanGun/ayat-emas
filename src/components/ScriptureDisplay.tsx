@@ -1,9 +1,17 @@
 import * as React from "react";
-import { EDITION_YEAR } from "../config";
+import { EDITION_YEAR, PASTOR_NAME, PASTOR_WHATSAPP } from "../config";
 import { Scripture } from "../types";
 import { renderCard } from "../utils/card";
-import { canShareFile, cardFile, downloadCard, isAppleMobile, shareCard } from "../utils/share";
-import { SaveIcon, ShareIcon } from "./Icons";
+import {
+  canShareFile,
+  cardFile,
+  downloadCard,
+  isAppleMobile,
+  pastorChatUrl,
+  shareCard,
+  shareLink,
+} from "../utils/share";
+import { ChatIcon, SaveIcon, ShareIcon } from "./Icons";
 
 interface ScriptureDisplayProps {
   name: string;
@@ -65,6 +73,11 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
     else download(card.file);
   };
 
+  const handleShare = () => {
+    if (card?.canShare) share(card.file, true);
+    else shareLink();
+  };
+
   return (
     <section className="flex w-full flex-col items-center gap-4">
       <h2 className="break-anywhere text-center text-lg text-shadow">
@@ -97,22 +110,36 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
             <SaveIcon />
             Simpan
           </button>
-          {card?.canShare && (
-            <button
-              type="button"
-              className="button-secondary flex-1"
-              onClick={() => share(card.file, true)}
-            >
-              <ShareIcon />
-              Bagikan
-            </button>
-          )}
+          <button
+            type="button"
+            className="button-secondary flex-1"
+            disabled={!card}
+            onClick={handleShare}
+          >
+            <ShareIcon />
+            Bagikan
+          </button>
         </div>
       )}
 
       <p className="max-w-sm text-center text-sm text-shadow" role="status">
         {message || (card ? "Kamu juga bisa tekan lama gambarnya untuk menyimpan." : "")}
       </p>
+
+      {PASTOR_WHATSAPP && (
+        <div className="flex w-full max-w-sm flex-col items-center gap-2 text-center">
+          <p className="text-shadow">Butuh bantuan atau ingin didoakan?</p>
+          <a
+            href={pastorChatUrl(name, scripture)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button-secondary w-full"
+          >
+            <ChatIcon />
+            Chat {PASTOR_NAME} di WhatsApp
+          </a>
+        </div>
+      )}
 
       <div className="flex flex-wrap justify-center gap-x-6">
         <button type="button" className="button-link" onClick={onChangeVerse}>

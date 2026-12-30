@@ -1,4 +1,12 @@
-import { EDITION_YEAR, SHARE_TEXT, SITE_TITLE, SITE_URL } from "../config";
+import {
+  EDITION_YEAR,
+  PASTOR_NAME,
+  PASTOR_WHATSAPP,
+  SHARE_TEXT,
+  SITE_TITLE,
+  SITE_URL,
+} from "../config";
+import { Scripture } from "../types";
 
 export type ShareResult = "shared" | "cancelled" | "failed";
 
@@ -24,6 +32,23 @@ export function canShareFile(file: File): boolean {
   return typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 }
 
+const SHARE_MESSAGE = `${SHARE_TEXT}\n${SITE_URL}/`;
+
+/** For browsers that can't share pictures: shares the link, or opens WhatsApp. */
+export async function shareLink(): Promise<ShareResult> {
+  if (typeof navigator.share !== "function") {
+    window.open(`https://wa.me/?text=${encodeURIComponent(SHARE_MESSAGE)}`, "_blank", "noopener");
+    return "shared";
+  }
+  return shareData({ title: SITE_TITLE, text: SHARE_MESSAGE });
+}
+
+/** Opens a chat with the pastor. People can still edit the text before sending. */
+export function pastorChatUrl(name: string, scripture: Scripture): string {
+  const text = `Shalom ${PASTOR_NAME}, saya ${name}. Ayat emas saya tahun ${EDITION_YEAR} adalah ${scripture.verse}. Saya ingin bertanya / minta didoakan.`;
+  return `https://wa.me/${PASTOR_WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
+
 /** iPhone and iPad save pictures to Photos only through the share sheet. */
 export function isAppleMobile(): boolean {
   return (
@@ -34,13 +59,15 @@ export function isAppleMobile(): boolean {
 
 // Safari only allows sharing right after a tap, so the file has to be ready
 // before the tap. Don't await anything before navigator.share here.
-export async function shareCard(file: File, withText: boolean): Promise<ShareResult> {
+export function shareCard(file: File, withText: boolean): Promise<ShareResult> {
+  return shareData(
+    withText ? { files: [file], title: SITE_TITLE, text: SHARE_MESSAGE } : { files: [file] }
+  );
+}
+
+async function shareData(data: ShareData): Promise<ShareResult> {
   try {
-    await navigator.share(
-      withText
-        ? { files: [file], title: SITE_TITLE, text: `${SHARE_TEXT}\n${SITE_URL}/` }
-        : { files: [file] }
-    );
+    await navigator.share(data);
     return "shared";
   } catch (err) {
     return (err as Error | null)?.name === "AbortError" ? "cancelled" : "failed";

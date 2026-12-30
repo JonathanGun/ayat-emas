@@ -61,7 +61,7 @@
     @apply flex items-center justify-center gap-2 rounded-xl border-2 border-gold bg-gold px-4 py-3 font-semibold text-[#2a1a3e] shadow-lg transition-colors duration-200 hover:bg-white disabled:opacity-60;
   }
   .button-secondary {
-    @apply flex items-center justify-center gap-2 rounded-xl border-2 border-gold bg-[#241a3f] px-4 py-3 font-semibold text-gold shadow-lg transition-colors duration-200 hover:bg-[#372a5c];
+    @apply flex items-center justify-center gap-2 rounded-xl border-2 border-gold bg-[#241a3f] px-4 py-3 font-semibold text-gold shadow-lg transition-colors duration-200 hover:bg-[#372a5c] disabled:opacity-60;
   }
   .button-link {
     @apply px-2 py-2 underline underline-offset-4 text-shadow hover:text-white;
