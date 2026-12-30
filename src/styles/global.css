@@ -49,7 +49,7 @@
     aspect-ratio: 9 / 16;
     width: auto;
     max-width: 100%;
-    height: min(42rem, max(30rem, calc(100vh - 14rem)), calc((100vw - 2rem) * 16 / 9));
+    height: min(42rem, max(36rem, calc(100vh - 14rem)), calc((100vw - 2rem) * 16 / 9));
   }
   div.card-size {
     width: min(calc(42rem * 9 / 16), 100%);

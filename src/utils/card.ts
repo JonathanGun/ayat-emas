@@ -200,6 +200,8 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
     const image = new Image();
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
+    // On a stuck connection the card is still drawn, just without this image.
+    setTimeout(() => resolve(null), 15000);
     image.src = src;
   });
 }
