@@ -1,5 +1,6 @@
 import * as React from "react";
 import { EDITION_YEAR } from "../config";
+import { cleanName, MAX_NAME_LENGTH } from "../utils/link";
 
 interface NameInputProps {
   onNameSubmit: (name: string) => void;
@@ -10,7 +11,7 @@ const NameInput: React.FC<NameInputProps> = ({ onNameSubmit }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const name = inputValue.trim().replace(/\s+/g, " ");
+    const name = cleanName(inputValue);
     if (name) onNameSubmit(name);
   };
 
@@ -27,7 +28,7 @@ const NameInput: React.FC<NameInputProps> = ({ onNameSubmit }) => {
         placeholder="Nama"
         autoComplete="name"
         enterKeyHint="go"
-        maxLength={60}
+        maxLength={MAX_NAME_LENGTH}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
       />

@@ -10,12 +10,15 @@ import {
   pastorChatUrl,
   shareCard,
   shareLink,
+  shareMessage,
 } from "../utils/share";
 import { ChatIcon, SaveIcon, ShareIcon } from "./Icons";
 
 interface ScriptureDisplayProps {
   name: string;
   scripture: Scripture;
+  /** False when someone opened another person's link. */
+  isOwn: boolean;
   onChangeVerse: () => void;
   onChangeName: () => void;
 }
@@ -25,6 +28,7 @@ type Card = { image: string; file: File; canShare: boolean };
 const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
   name,
   scripture,
+  isOwn,
   onChangeVerse,
   onChangeName,
 }) => {
@@ -61,27 +65,36 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
     setMessage("Gambar sedang diunduh. Kalau tidak muncul, tekan lama gambarnya untuk menyimpan.");
   };
 
-  const share = async (file: File, withText: boolean) => {
+  const share = async (file: File, text?: string) => {
     setMessage("");
-    const result = await shareCard(file, withText);
+    const result = await shareCard(file, text);
     if (result === "failed") download(file);
   };
 
   const handleSave = () => {
     if (!card) return;
-    if (isAppleMobile() && card.canShare) share(card.file, false);
+    if (isAppleMobile() && card.canShare) share(card.file);
     else download(card.file);
   };
 
   const handleShare = () => {
-    if (card?.canShare) share(card.file, true);
-    else shareLink();
+    const text = shareMessage(name, scripture, isOwn);
+    if (card?.canShare) share(card.file, text);
+    else shareLink(text);
   };
 
   return (
     <section className="flex w-full flex-col items-center gap-4">
       <h2 className="break-anywhere text-center text-lg text-shadow">
-        <b>{name}</b>, ini ayat emasmu tahun {EDITION_YEAR}
+        {isOwn ? (
+          <>
+            <b>{name}</b>, ini ayat emasmu tahun {EDITION_YEAR}
+          </>
+        ) : (
+          <>
+            Ayat emas <b>{name}</b> tahun {EDITION_YEAR}
+          </>
+        )}
       </h2>
 
       {card ? (
@@ -126,7 +139,7 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
         {message || (card ? "Kamu juga bisa tekan lama gambarnya untuk menyimpan." : "")}
       </p>
 
-      {PASTOR_WHATSAPP && (
+      {isOwn && PASTOR_WHATSAPP && (
         <div className="flex w-full max-w-sm flex-col items-center gap-2 text-center">
           <p className="text-shadow">Butuh bantuan atau ingin didoakan?</p>
           <a
@@ -141,14 +154,20 @@ const ScriptureDisplay: React.FC<ScriptureDisplayProps> = ({
         </div>
       )}
 
-      <div className="flex flex-wrap justify-center gap-x-6">
-        <button type="button" className="button-link" onClick={onChangeVerse}>
-          Pilih ayat lain
+      {isOwn ? (
+        <div className="flex flex-wrap justify-center gap-x-6">
+          <button type="button" className="button-link" onClick={onChangeVerse}>
+            Pilih ayat lain
+          </button>
+          <button type="button" className="button-link" onClick={onChangeName}>
+            Ganti nama
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="button-secondary w-full max-w-sm" onClick={onChangeName}>
+          Ambil ayat emasku sendiri
         </button>
-        <button type="button" className="button-link" onClick={onChangeName}>
-          Ganti nama
-        </button>
-      </div>
+      )}
     </section>
   );
 };

@@ -6,6 +6,7 @@ import { EDITION_YEAR } from "../config";
 import { Scripture } from "../types";
 import { pickScriptures } from "../utils";
 import { preloadCard } from "../utils/card";
+import { readVerseLink, showInAddressBar, verseQuery } from "../utils/link";
 import { loadChoice, saveChoice } from "../utils/storage";
 import Layout from "../components/Layout";
 import NameInput from "../components/NameInput";
@@ -33,12 +34,23 @@ const IndexPage: React.FC<PageProps> = () => {
   const [name, setName] = React.useState("");
   const [chosen, setChosen] = React.useState<Scripture | null>(null);
   const [isChoosing, setIsChoosing] = React.useState(false);
+  const [isOwn, setIsOwn] = React.useState(true);
 
   // Set once per name, so choosing another verse doesn't reshuffle the three.
   const [options, setOptions] = React.useState<Scripture[]>([]);
 
   React.useEffect(() => {
     preloadCard();
+
+    const linked = readVerseLink(window.location.search, scriptures);
+    if (!linked) return;
+    // The phone that chose this verse gets its own page back. Everyone else
+    // sees it as that person's verse, and nothing is saved on their phone.
+    const isOwnLink = loadChoice(linked.name) === linked.scripture.verse;
+    setName(linked.name);
+    setOptions(getOptions(linked.name, isOwnLink ? linked.scripture : null));
+    setChosen(linked.scripture);
+    setIsOwn(isOwnLink);
   }, []);
 
   React.useEffect(() => {
@@ -48,18 +60,23 @@ const IndexPage: React.FC<PageProps> = () => {
   const handleName = (newName: string) => {
     const saved = findSavedVerse(newName);
     setName(newName);
+    setIsOwn(true);
     setOptions(getOptions(newName, saved));
+    if (saved) showInAddressBar(verseQuery(newName, saved));
     setChosen(saved);
     setIsChoosing(!saved);
   };
 
   const handleChoose = (scripture: Scripture) => {
     saveChoice(name, scripture.verse);
+    showInAddressBar(verseQuery(name, scripture));
     setChosen(scripture);
     setIsChoosing(false);
   };
 
   const handleChangeName = () => {
+    showInAddressBar("");
+    setIsOwn(true);
     setName("");
     setChosen(null);
     setIsChoosing(false);
@@ -98,6 +115,7 @@ const IndexPage: React.FC<PageProps> = () => {
         <ScriptureDisplay
           name={name}
           scripture={chosen}
+          isOwn={isOwn}
           onChangeVerse={() => setIsChoosing(true)}
           onChangeName={handleChangeName}
         />

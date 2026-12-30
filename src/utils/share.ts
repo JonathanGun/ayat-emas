@@ -2,11 +2,10 @@ import {
   EDITION_YEAR,
   PASTOR_NAME,
   PASTOR_WHATSAPP,
-  SHARE_TEXT,
   SITE_TITLE,
-  SITE_URL,
 } from "../config";
 import { Scripture } from "../types";
+import { verseUrl } from "./link";
 
 export type ShareResult = "shared" | "cancelled" | "failed";
 
@@ -32,20 +31,23 @@ export function canShareFile(file: File): boolean {
   return typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 }
 
-const SHARE_MESSAGE = `${SHARE_TEXT}\n${SITE_URL}/`;
+export function shareMessage(name: string, scripture: Scripture, isOwn: boolean): string {
+  const whose = isOwn ? "ayat emasku" : `ayat emas ${name}`;
+  return `Ini ${whose} tahun ${EDITION_YEAR}, yuk cek ayat emasmu juga!\n${verseUrl(name, scripture)}`;
+}
 
 /** For browsers that can't share pictures: shares the link, or opens WhatsApp. */
-export async function shareLink(): Promise<ShareResult> {
+export async function shareLink(message: string): Promise<ShareResult> {
   if (typeof navigator.share !== "function") {
-    window.open(`https://wa.me/?text=${encodeURIComponent(SHARE_MESSAGE)}`, "_blank", "noopener");
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener");
     return "shared";
   }
-  return shareData({ title: SITE_TITLE, text: SHARE_MESSAGE });
+  return shareData({ title: SITE_TITLE, text: message });
 }
 
 /** Opens a chat with the pastor. People can still edit the text before sending. */
 export function pastorChatUrl(name: string, scripture: Scripture): string {
-  const text = `Shalom ${PASTOR_NAME}, saya ${name}. Ayat emas saya tahun ${EDITION_YEAR} adalah ${scripture.verse}. Saya ingin bertanya / minta didoakan.`;
+  const text = `Shalom ${PASTOR_NAME}, saya ${name}. Ayat emas saya tahun ${EDITION_YEAR} adalah ${scripture.verse}.\n${verseUrl(name, scripture)}\n\nSaya ingin bertanya / minta didoakan.`;
   return `https://wa.me/${PASTOR_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -59,9 +61,9 @@ export function isAppleMobile(): boolean {
 
 // Safari only allows sharing right after a tap, so the file has to be ready
 // before the tap. Don't await anything before navigator.share here.
-export function shareCard(file: File, withText: boolean): Promise<ShareResult> {
+export function shareCard(file: File, message?: string): Promise<ShareResult> {
   return shareData(
-    withText ? { files: [file], title: SITE_TITLE, text: SHARE_MESSAGE } : { files: [file] }
+    message ? { files: [file], title: SITE_TITLE, text: message } : { files: [file] }
   );
 }
 
