@@ -26,8 +26,9 @@ function hashString(s: string): number {
  * Picks `count` different verses that are always the same for a name and year.
  *
  * Every verse gets a score from name + year + reference, and the highest
- * scores win. A verse's score doesn't depend on the other verses, so adding or
- * reordering verses mid-year only changes the few people a new verse wins for.
+ * scores win. Reordering verses changes nothing. Adding verses mid-year changes
+ * the options of about 2% of people per verse (10 verses: about 20%), so add
+ * them before the edition goes live.
  */
 export function pickScriptures(
   scriptures: Scripture[],
